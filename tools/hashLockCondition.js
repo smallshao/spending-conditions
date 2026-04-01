@@ -96,11 +96,22 @@ async function main() {
   let txIndex = tx.transactionIndex;
   let txValue = tx.value;
 
+  // Get current gas price from provider
+  let gasPrice;
+  try {
+    const feeData = await provider.getFeeData();
+    gasPrice = feeData.gasPrice;
+    console.log(`Using gas price: ${gasPrice.toString()}`);
+  } catch (e) {
+    console.log('Failed to get gas price, using default: 1 gwei');
+    gasPrice = ethers.utils.parseUnits('1', 'gwei');
+  }
+
   // create the spending condition
   const input = new Input(
     {
       prevout: new Outpoint(txHash, txIndex),
-      gasPrice: 0,
+      gasPrice: gasPrice.toNumber(),
       script: codeBuf,
     }
   );
